@@ -58,7 +58,6 @@ header {
 }
 header h1 { font-size: 17px; font-weight: 600; text-align: center; }
 header button { height: 44px; padding: 0 8px; color: var(--acento); font-weight: 500; }
-header button:first-child { justify-self: start; }
 header button:last-child { justify-self: end; }
 
 main { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 8px 16px 16px; }
@@ -107,6 +106,8 @@ main > * + * { margin-top: 14px; }
 .fila small { display: block; font-size: 13px; font-weight: 400; color: var(--tenue); margin-top: 1px; }
 .fila b { font-weight: 600; }
 .fila svg { width: 7px; height: 12px; color: var(--tenue); flex: none; }
+
+#abrirDatos { display: block; width: 100%; min-height: 44px; font-size: 14px; color: var(--tenue); }
 
 #panel {
   background: var(--barra); border-top: 1px solid var(--linea);
@@ -188,7 +189,7 @@ dialog::backdrop { background: #0007; }
 <body>
 
 <header>
-  <button id="abrirDatos">Copia</button>
+  <span></span>
   <h1>Ave Fénix</h1>
   <button id="irHoy">Hoy</button>
 </header>
@@ -219,6 +220,8 @@ dialog::backdrop { background: #0007; }
   </section>
 
   <section class="tarjeta lista" id="lista"></section>
+
+  <button id="abrirDatos">Copia de seguridad</button>
 </main>
 
 <section id="panel" aria-label="Apuntar una apuesta">
