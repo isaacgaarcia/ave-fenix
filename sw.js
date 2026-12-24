@@ -1,10 +1,15 @@
-// Permite abrir la app sin conexión. Responde con la copia guardada y la
-// renueva por detrás: una versión nueva se ve la segunda vez que se abre.
-const COPIA = 'ave-fenix-1';
+// Con conexión abre siempre la última versión publicada. Sin conexión, o si la
+// red tarda más de 3 segundos, usa la copia guardada.
+const COPIA = 'ave-fenix-2';
 const ARCHIVOS = ['./', 'manifest.webmanifest', 'icono-180.png', 'icono-192.png', 'icono-512.png'];
+const ESPERA = 3000;
 
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(COPIA).then((c) => c.addAll(ARCHIVOS)).then(() => self.skipWaiting()));
+  e.waitUntil(
+    caches.open(COPIA)
+      .then((c) => c.addAll(ARCHIVOS.map((a) => new Request(a, { cache: 'no-cache' }))))
+      .then(() => self.skipWaiting())
+  );
 });
 
 self.addEventListener('activate', (e) => {
@@ -20,15 +25,15 @@ self.addEventListener('activate', (e) => {
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;
   const pedido = e.request.mode === 'navigate' ? './' : e.request;
+  const red = fetch(e.request, { cache: 'no-cache' }).then(async (r) => {
+    if (r.ok) await (await caches.open(COPIA)).put(pedido, r.clone());
+    return r;
+  });
+  e.waitUntil(red.catch(() => {}));
   e.respondWith((async () => {
-    const copia = await caches.open(COPIA);
-    const guardada = await copia.match(pedido);
-    const red = fetch(e.request, { cache: 'no-cache' }).then(async (r) => {
-      if (r.ok) await copia.put(pedido, r.clone());
-      return r;
-    });
+    const guardada = await (await caches.open(COPIA)).match(pedido);
     if (!guardada) return red;
-    e.waitUntil(red.catch(() => {}));
-    return guardada;
+    const limite = new Promise((listo) => setTimeout(() => listo(guardada), ESPERA));
+    return Promise.race([red.then((r) => (r.ok ? r : guardada), () => guardada), limite]);
   })());
 });
