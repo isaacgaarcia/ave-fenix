@@ -79,7 +79,7 @@ main > * + * { margin-top: 14px; }
   font-size: 44px; line-height: 1.15; font-weight: 700; letter-spacing: -.02em;
   font-family: ui-rounded, -apple-system, system-ui, sans-serif; overflow-wrap: anywhere;
 }
-.datos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 8px; }
+.datos { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; margin-top: 8px; }
 .datos dt { font-size: 12px; color: var(--tenue); }
 .datos dd { font-size: 15px; font-weight: 600; overflow-wrap: anywhere; }
 
@@ -211,7 +211,6 @@ dialog::backdrop { background: #0007; }
     <dl class="datos num">
       <div><dt>Ganado</dt><dd id="ganado"></dd></div>
       <div><dt>Perdido</dt><dd id="perdido"></dd></div>
-      <div><dt>Aciertos</dt><dd id="aciertos"></dd></div>
     </dl>
   </section>
 
@@ -312,9 +311,9 @@ const mayuscula = (t) => t[0].toUpperCase() + t.slice(1);
 const beneficio = (stake, cuota, ganada) => (ganada ? stake * (cuota - 1) : -stake);
 const beneficioDe = (a) => beneficio(a.stake, a.cuota, a.ganada);
 function resumir(apuestas) {
-  const r = { ganado: 0, perdido: 0, ganadas: 0, total: apuestas.length };
+  const r = { ganado: 0, perdido: 0 };
   for (const a of apuestas) {
-    if (a.ganada) { r.ganado += beneficioDe(a); r.ganadas++; } else r.perdido += a.stake;
+    if (a.ganada) r.ganado += beneficioDe(a); else r.perdido += a.stake;
   }
   r.neto = r.ganado - r.perdido;
   return r;
@@ -467,7 +466,6 @@ function pintar() {
   poner($('total'), balance(r.neto), clase(r.neto));
   poner($('ganado'), balance(r.ganado), clase(r.ganado));
   poner($('perdido'), balance(-r.perdido), clase(-r.perdido));
-  $('aciertos').textContent = `${r.ganadas} de ${r.total}`;
 
   const porDia = new Map();
   for (const a of delMes) {
